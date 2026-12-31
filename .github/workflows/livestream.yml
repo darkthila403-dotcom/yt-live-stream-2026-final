@@ -1,0 +1,44 @@
+name: Manoparak 2 Stream
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: livestream
+  cancel-in-progress: true
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install ffmpeg and gdown
+        run: |
+          sudo apt update && sudo apt install -y ffmpeg
+          pip install gdown
+
+      - name: Download song1 and song2
+        run: |
+          gdown 1wApoHV0ZOLMcJPL_fxg9agwnNPKdmAjz -O song1.mp3
+          gdown 1_EYFrYgJZZY0aCXIT672IG3W9YY0dNZ5 -O song2.mp3
+
+      - name: Create songs list
+        run: |
+          echo "file 'song1.mp3'" > songs.txt
+          echo "file 'song2.mp3'" >> songs.txt
+          echo "file 'song3.mp3'" >> songs.txt
+          echo "file 'song4.mp3'" >> songs.txt
+          echo "file 'song5.mp3'" >> songs.txt
+          echo "file 'song6.mp3'" >> songs.txt
+          echo "file 'song7.mp3'" >> songs.txt
+          echo "file 'song8.mp3'" >> songs.txt
+
+      - name: Start streaming
+        run: |
+          ffmpeg -re -stream_loop -1 -i bg.mp4 -f concat -safe 0 -i songs.txt \
+          -map 0:v -map 1:a -c:v libx264 -preset veryfast -b:v 2500k -maxrate 2500k -bufsize 5000k \
+          -pix_fmt yuv420p -g 60 -c:a aac -b:a 128k -ar 44100 -shortest \
+          -f flv rtmp://a.rtmp.youtube.com/live2/${{ secrets.YT_STREAM_KEY }}
